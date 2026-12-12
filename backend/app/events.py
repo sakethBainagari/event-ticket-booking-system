@@ -125,7 +125,13 @@ def update_event(id: EventId, data: EventData, session: Database) -> EventRespon
 
 @router.delete("/{id}", status_code=204, dependencies=admin_only)
 def delete_event(id: EventId, session: Database):
-    result = session.execute(delete(Event).where(Event.id == id))
+    try:
+        result = session.execute(delete(Event).where(Event.id == id))
+    except IntegrityError as error:
+        session.rollback()
+        if "FOREIGN KEY constraint failed" in str(error.orig):
+            raise HTTPException(409, "Event has booking history") from error
+        raise
     if not result.rowcount:
         raise HTTPException(404, "Event not found")
     session.commit()

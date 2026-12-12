@@ -47,10 +47,14 @@ Public registration at `POST /api/auth/register` accepts JSON fields `name`, `em
 
 Authenticated users can list upcoming events. Administrators can create, replace and delete events, and increase seat inventory with `POST /api/events/{id}/add-seats` using `{"seats": 50}`. Event times require a timezone offset and are returned in UTC. Ticket prices are integers in paise.
 
-Phase 2 permits deletion because bookings do not exist yet. When bookings are introduced, the booking-to-event foreign key must restrict deletion. An event with any booking history, including cancelled bookings, must return HTTP 409 on deletion and retain its history.
+An event with any booking history, including cancelled bookings, returns HTTP 409 on deletion. A restrictive foreign key preserves the history.
+
+Authenticated users can book tickets with `POST /api/events/{id}/book` and a body such as `{"tickets": 2}`, view their history with `GET /api/bookings/me`, and cancel their own confirmed booking before the event starts with `POST /api/bookings/{id}/cancel`. Booking prices are saved in paise. Inventory and booking changes commit together.
 
 ## My AI Usage
 
 OpenAI Codex assisted with Phase 2 event management tests, implementation and migration verification.
+
+OpenAI Codex wrote the booking and cancellation tests, implementation and migration, and ran the backend suite and migration checks.
 
 OpenAI Codex wrote Phase 1 tests and implementation for the user model, database migration, Argon2id password hashing, registration, login, JWT authentication, administrator authorization and the administrator CLI. Codex ran the backend tests, verified migrations and wrote setup instructions. Human review is pending.
