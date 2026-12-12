@@ -43,6 +43,14 @@ Start the API in the same shell with `.\.venv\Scripts\python.exe -m uvicorn app.
 
 Public registration at `POST /api/auth/register` accepts JSON fields `name`, `email` and `password` and creates a regular user. Login at `POST /api/auth/login` accepts `email` and `password` and returns a bearer access token valid for 30 minutes. Protected routes use the `Authorization: Bearer <access_token>` header.
 
+## Event management
+
+Authenticated users can list upcoming events. Administrators can create, replace and delete events, and increase seat inventory with `POST /api/events/{id}/add-seats` using `{"seats": 50}`. Event times require a timezone offset and are returned in UTC. Ticket prices are integers in paise.
+
+Phase 2 permits deletion because bookings do not exist yet. When bookings are introduced, the booking-to-event foreign key must restrict deletion. An event with any booking history, including cancelled bookings, must return HTTP 409 on deletion and retain its history.
+
 ## My AI Usage
+
+OpenAI Codex assisted with Phase 2 event management tests, implementation and migration verification.
 
 OpenAI Codex wrote Phase 1 tests and implementation for the user model, database migration, Argon2id password hashing, registration, login, JWT authentication, administrator authorization and the administrator CLI. Codex ran the backend tests, verified migrations and wrote setup instructions. Human review is pending.
