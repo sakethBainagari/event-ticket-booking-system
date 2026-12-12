@@ -51,7 +51,15 @@ An event with any booking history, including cancelled bookings, returns HTTP 40
 
 Authenticated users can book tickets with `POST /api/events/{id}/book` and a body such as `{"tickets": 2}`, view their history with `GET /api/bookings/me`, and cancel their own confirmed booking before the event starts with `POST /api/bookings/{id}/cancel`. Booking prices are saved in paise. Inventory and booking changes commit together.
 
+## Frontend development
+
+From `frontend/`, run `npm ci` and `npm run dev` to open the Eventora development shell. The Vite server forwards relative `/api` requests to `http://127.0.0.1:8000`. Set `API_PROXY_TARGET` in the frontend's local environment to use another backend. Production hosting will need to route `/api` to FastAPI.
+
+Run `npm test` for component tests, `npm run lint` for ESLint, and `npm run build` for TypeScript checking and the production bundle.
+
 ## My AI Usage
+
+**Frontend foundation.** OpenAI Codex configured React, TypeScript, Vite, Tailwind CSS, React Router and the frontend test environment. Codex wrote the initial Eventora shell and its smoke test.
 
 I used OpenAI Codex for backend development, testing and documentation.
 
