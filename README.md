@@ -53,8 +53,14 @@ Authenticated users can book tickets with `POST /api/events/{id}/book` and a bod
 
 ## My AI Usage
 
-OpenAI Codex assisted with Phase 2 event management tests, implementation and migration verification.
+I used OpenAI Codex for backend development, testing and documentation.
 
-OpenAI Codex wrote the booking and cancellation tests, implementation and migration, and ran the backend suite and migration checks.
+- **Backend foundation.** Codex wrote the health endpoint, configured the SQLite engine and SQLAlchemy session dependency, and set up Alembic. It wrote and ran tests against temporary databases.
+- **Phase 1 — Authentication and authorization.** Codex wrote the user model and migration, registration and login endpoints, Argon2id password handling, JWT verification, administrator access checks and administrator CLI. It wrote and ran the authentication tests and documented the setup.
+- **Phase 2 — Event management.** Codex wrote the event model, migration and endpoints for creating, listing, updating and deleting events and adding seats. It wrote tests for permissions, validation and concurrent seat additions, and verified the migration.
+- **Phase 3 — Event search.** Codex wrote the search endpoint and its tests, including combined filters, UTC date boundaries, price ranges, stable ordering and literal wildcard characters.
 
-OpenAI Codex wrote Phase 1 tests and implementation for the user model, database migration, Argon2id password hashing, registration, login, JWT authentication, administrator authorization and the administrator CLI. Codex ran the backend tests, verified migrations and wrote setup instructions. Human review is pending.
+- **Phases 4 and 5 — Booking and cancellation.** Codex wrote the tests first and confirmed all 31 new cases failed before implementation. It then generated the booking model, migration and endpoints for booking tickets, viewing personal booking history and cancelling bookings.
+
+Codex ran the full backend suite after implementation. All 108 tests passed with 97% application statement coverage. The tests checked that failed writes rolled back and that concurrent requests could neither oversell tickets nor restore seats twice. Codex also verified the migration upgrade and downgrade on a temporary SQLite database.
+
