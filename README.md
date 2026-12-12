@@ -25,3 +25,24 @@ The project will be developed incrementally using the Red-Green-Refactor TDD app
 ## Project Status
 
 Currently under development.
+
+## Phase 1 authentication
+
+From the repository root, run these PowerShell commands for local development. The assignment generates a random JWT signing key for the current shell without printing it.
+
+```powershell
+cd backend
+$env:JWT_SECRET = & .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(32))"
+.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe -m app.create_admin
+```
+
+Enter the administrator's name, email and password at the prompts. Password input is hidden. Passwords must contain 15–128 characters and at least one non-whitespace character. An existing email is rejected, including one belonging to a regular user. The CLI uses the same `DATABASE_URL` as the API and defaults to `events.db` in the working directory.
+
+Start the API in the same shell with `.\.venv\Scripts\python.exe -m uvicorn app.main:app`. For a persistent installation, supply the same randomly generated `JWT_SECRET` to all API processes through a secret manager or protected environment configuration. Changing it invalidates previously issued tokens.
+
+Public registration at `POST /api/auth/register` accepts JSON fields `name`, `email` and `password` and creates a regular user. Login at `POST /api/auth/login` accepts `email` and `password` and returns a bearer access token valid for 30 minutes. Protected routes use the `Authorization: Bearer <access_token>` header.
+
+## My AI Usage
+
+OpenAI Codex wrote Phase 1 tests and implementation for the user model, database migration, Argon2id password hashing, registration, login, JWT authentication, administrator authorization and the administrator CLI. Codex ran the backend tests, verified migrations and wrote setup instructions. Human review is pending.

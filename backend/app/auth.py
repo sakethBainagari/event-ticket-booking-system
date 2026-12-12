@@ -36,6 +36,12 @@ def get_current_user(
     return user
 
 
+def require_admin(user: Annotated[User, Depends(get_current_user)]) -> User:
+    if user.role != "admin":
+        raise HTTPException(403, "Administrator access required")
+    return user
+
+
 class Credentials(BaseModel):
     model_config = ConfigDict(extra="forbid")
     email: EmailStr
