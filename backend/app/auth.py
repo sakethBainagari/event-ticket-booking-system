@@ -2,6 +2,8 @@ import secrets
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from jwt import InvalidTokenError
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, SecretStr, field_validator
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -10,11 +12,28 @@ from sqlalchemy.orm import Session
 from app.database import get_db_session
 from app.models import User
 from app.passwords import hash_password, verify_password
-from app.tokens import issue_token
+from app.tokens import issue_token, token_user_id
 
 router = APIRouter(prefix="/api/auth")
 Database = Annotated[Session, Depends(get_db_session)]
 _dummy_hash = hash_password(secrets.token_urlsafe(32))
+
+
+def get_current_user(
+    session: Database,
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(HTTPBearer(auto_error=False))],
+) -> User:
+    unauthorized = HTTPException(401, "Invalid authentication credentials", headers={"WWW-Authenticate": "Bearer"})
+    if credentials is None:
+        raise unauthorized
+    try:
+        user_id = token_user_id(credentials.credentials)
+    except (InvalidTokenError, TypeError, OverflowError) as error:
+        raise unauthorized from error
+    user = session.get(User, user_id)
+    if user is None:
+        raise unauthorized
+    return user
 
 
 class Credentials(BaseModel):
