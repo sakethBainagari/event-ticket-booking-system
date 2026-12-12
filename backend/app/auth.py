@@ -79,6 +79,12 @@ class PublicUser(BaseModel):
     role: str
 
 
+class LoginResponse(BaseModel):
+    access_token: str
+    token_type: str
+    user: PublicUser
+
+
 def create_user(data: Registration, session: Session, role: str = "user") -> User:
     user = User(name=data.name, email=data.email, role=role,
                 password_hash=hash_password(data.password.get_secret_value()))
@@ -101,10 +107,10 @@ def register(data: Registration, session: Database):
         raise HTTPException(409, str(error)) from error
 
 
-@router.post("/login")
+@router.post("/login", response_model=LoginResponse)
 def login(data: Credentials, session: Database):
     user = session.scalar(select(User).where(User.email == data.email))
     hashed = user.password_hash if user else _dummy_hash
     if not verify_password(data.password.get_secret_value(), hashed) or user is None:
         raise HTTPException(401, "Invalid email or password")
-    return {"access_token": issue_token(user.id), "token_type": "bearer"}
+    return {"access_token": issue_token(user.id), "token_type": "bearer", "user": user}

@@ -1,18 +1,71 @@
-import { Ticket } from 'lucide-react'
-import { Route, Routes } from 'react-router-dom'
+import { NavLink, Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { LogOut } from 'lucide-react'
+import { AuthPage, AuthProvider, useAuth } from './Auth'
+import { Brand } from './ui'
+import { Discovery } from './Discovery'
+import { History } from './History'
+import { Admin } from './Admin'
 
+function Layout() {
+  const { session, save } = useAuth()
+  if (!session) return <Navigate to="/login" replace />
+  return (
+    <>
+      <header>
+        <div className="bar">
+          <NavLink to="/" aria-label="Eventora home">
+            <Brand />
+          </NavLink>
+          <nav>
+            <NavLink to="/" end>
+              Discover Events
+            </NavLink>
+            <NavLink to="/bookings">My Bookings</NavLink>
+            {session.user.role === 'admin' && (
+              <NavLink to="/admin">Admin Dashboard</NavLink>
+            )}
+          </nav>
+          <div className="row">
+            <span className="username">{session.user.name}</span>
+            <button
+              className="icon"
+              aria-label="Log out"
+              onClick={() => save(null)}
+            >
+              <LogOut />
+            </button>
+          </div>
+        </div>
+      </header>
+      <main className="container">
+        <Outlet />
+      </main>
+    </>
+  )
+}
+function AdminRoute() {
+  return useAuth().session?.user.role === 'admin' ? (
+    <Admin />
+  ) : (
+    <Navigate to="/" replace />
+  )
+}
 export function App() {
   return (
-    <Routes>
-      <Route path="/" element={
-        <main className="mx-auto max-w-5xl px-6 py-12 text-slate-900">
-          <h1 className="flex items-center gap-3 text-3xl font-bold tracking-tight">
-            <Ticket aria-hidden="true" className="text-indigo-700" />
-            Eventora
-          </h1>
-          <p className="mt-3 text-slate-600">Discover. Book. Experience.</p>
-        </main>
-      } />
-    </Routes>
+    <AuthProvider>
+      <Routes>
+        <Route path="/login" element={<AuthPage key="login" />} />
+        <Route
+          path="/register"
+          element={<AuthPage register key="register" />}
+        />
+        <Route element={<Layout />}>
+          <Route index element={<Discovery />} />
+          <Route path="/bookings" element={<History />} />
+          <Route path="/admin" element={<AdminRoute />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </AuthProvider>
   )
 }

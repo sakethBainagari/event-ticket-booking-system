@@ -57,9 +57,15 @@ From `frontend/`, run `npm ci` and `npm run dev` to open the Eventora developmen
 
 Run `npm test` for component tests, `npm run lint` for ESLint, and `npm run build` for TypeScript checking and the production bundle.
 
+Start FastAPI from `backend/` using the migration and JWT setup above, then run Vite from `frontend/`. Register or log in at the URL printed by Vite. Admin login uses the same form with an account created through the backend CLI. Session storage retains the bearer token across refreshes in the same tab. The API checks privileges on every protected operation.
+
+The administrator editor reads current availability before sending a full event update. A concurrent booking between that read and the PUT can still be overwritten by the existing API. Use the dedicated Add seats action for increments.
+
 Maintenance item: npm reported that the installed ESLint 9 release is out of support. Review compatibility with typescript-eslint before upgrading the lint toolchain.
 
 ## My AI Usage
+
+**Frontend implementation.** OpenAI Codex implemented the user and administrator screens, added public user information to the login response, and ran the frontend behaviour tests, backend regression tests, TypeScript, ESLint and build checks.
 
 **Frontend behaviour tests.** OpenAI Codex wrote Stage B workflow tests for authentication, discovery, bookings and event administration, and backend contract tests for the public identity returned at login.
 
