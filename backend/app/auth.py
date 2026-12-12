@@ -1,16 +1,20 @@
+import secrets
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, SecretStr, field_validator
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database import get_db_session
 from app.models import User
-from app.passwords import hash_password
+from app.passwords import hash_password, verify_password
+from app.tokens import issue_token
 
 router = APIRouter(prefix="/api/auth")
 Database = Annotated[Session, Depends(get_db_session)]
+_dummy_hash = hash_password(secrets.token_urlsafe(32))
 
 
 class Credentials(BaseModel):
@@ -70,3 +74,12 @@ def register(data: Registration, session: Database):
         return create_user(data, session)
     except ValueError as error:
         raise HTTPException(409, str(error)) from error
+
+
+@router.post("/login")
+def login(data: Credentials, session: Database):
+    user = session.scalar(select(User).where(User.email == data.email))
+    hashed = user.password_hash if user else _dummy_hash
+    if not verify_password(data.password.get_secret_value(), hashed) or user is None:
+        raise HTTPException(401, "Invalid email or password")
+    return {"access_token": issue_token(user.id), "token_type": "bearer"}
