@@ -55,3 +55,10 @@ def test_rejected_token_is_unauthorized(case, registered_user):
         token = issue_token(user_id + 1)
 
     assert request_current_user({"Authorization": f"Bearer {token}"}).status_code == 401
+
+
+@pytest.mark.parametrize("subject", ["invalid-id", str(2**63)])
+def test_invalid_user_id_is_unauthorized(auth_engine, subject):
+    expires = datetime.now(timezone.utc) + timedelta(minutes=5)
+    token = jwt.encode({"sub": subject, "exp": expires}, signing_key(), algorithm="HS256")
+    assert request_current_user({"Authorization": f"Bearer {token}"}).status_code == 401
