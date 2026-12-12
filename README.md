@@ -57,7 +57,11 @@ From `frontend/`, run `npm ci` and `npm run dev` to open the Eventora developmen
 
 Run `npm test` for component tests, `npm run lint` for ESLint, and `npm run build` for TypeScript checking and the production bundle.
 
+Maintenance item: npm reported that the installed ESLint 9 release is out of support. Review compatibility with typescript-eslint before upgrading the lint toolchain.
+
 ## My AI Usage
+
+**Frontend behaviour tests.** OpenAI Codex wrote Stage B workflow tests for authentication, discovery, bookings and event administration, and backend contract tests for the public identity returned at login.
 
 **Frontend foundation.** OpenAI Codex configured React, TypeScript, Vite, Tailwind CSS, React Router and the frontend test environment. Codex wrote the initial Eventora shell and its smoke test.
 
