@@ -83,3 +83,12 @@ def test_invalid_search(client, headers, params):
 
 def test_search_requires_authentication(client):
     assert client.get(SEARCH).status_code == 401
+
+
+def test_literal_wildcards(client, headers, auth_engine, midnight):
+    with Session(auth_engine) as session:
+        session.add(Event(event_code="SPECIAL", name="100% Live", venue="Hall_A/B",
+                          category="Music", event_datetime=midnight, ticket_price=0, seats_available=1))
+        session.commit()
+    assert matches(client, headers, {"name": "%"}) == ["SPECIAL"]
+    assert matches(client, headers, {"venue": "_a/"}) == ["SPECIAL"]

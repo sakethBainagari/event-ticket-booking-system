@@ -1,7 +1,7 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, time, timezone
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Path
+from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import delete, insert, select, update
 from sqlalchemy.exc import IntegrityError
@@ -15,6 +15,7 @@ MAX_INTEGER = 2**63 - 1
 EventId = Annotated[int, Path(gt=0, le=MAX_INTEGER)]
 Text = Annotated[str, Field(min_length=1)]
 Count = Annotated[int, Field(strict=True, ge=0, le=MAX_INTEGER)]
+PriceFilter = Annotated[int | None, Query(ge=0, le=MAX_INTEGER)]
 
 
 class EventData(BaseModel):
@@ -73,10 +74,48 @@ def create_event(data: EventData, session: Database) -> EventResponse:
     return save_event(session, insert(Event).values(**data.model_dump()))
 
 
+def upcoming_events():
+    statement = select(Event).where(Event.event_datetime > datetime.now(timezone.utc))
+    return statement.order_by(Event.event_datetime, Event.id)
+
+
 @router.get("", dependencies=[Depends(get_current_user)])
 def list_events(session: Database) -> list[EventResponse]:
-    statement = select(Event).where(Event.event_datetime > datetime.now(timezone.utc))
-    return session.scalars(statement.order_by(Event.event_datetime, Event.id)).all()
+    return session.scalars(upcoming_events()).all()
+
+
+@router.get("/search", dependencies=[Depends(get_current_user)])
+def search_events(
+    session: Database,
+    name: str | None = None,
+    venue: str | None = None,
+    category: str | None = None,
+    start_date: date | None = None,
+    end_date: date | None = None,
+    min_price: PriceFilter = None,
+    max_price: PriceFilter = None,
+) -> list[EventResponse]:
+    if start_date and end_date and start_date > end_date:
+        raise HTTPException(422, "start_date must be on or before end_date")
+    if min_price is not None and max_price is not None and min_price > max_price:
+        raise HTTPException(422, "min_price must be less than or equal to max_price")
+
+    statement = upcoming_events()
+    if name is not None:
+        statement = statement.where(Event.name.icontains(name, autoescape=True))
+    if venue is not None:
+        statement = statement.where(Event.venue.icontains(venue, autoescape=True))
+    if category is not None:
+        statement = statement.where(Event.category.collate("NOCASE") == category)
+    if start_date:
+        statement = statement.where(Event.event_datetime >= datetime.combine(start_date, time.min, timezone.utc))
+    if end_date:
+        statement = statement.where(Event.event_datetime <= datetime.combine(end_date, time.max, timezone.utc))
+    if min_price is not None:
+        statement = statement.where(Event.ticket_price >= min_price)
+    if max_price is not None:
+        statement = statement.where(Event.ticket_price <= max_price)
+    return session.scalars(statement).all()
 
 
 @router.put("/{id}", dependencies=admin_only)
