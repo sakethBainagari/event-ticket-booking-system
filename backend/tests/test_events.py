@@ -50,6 +50,27 @@ def listing(client, roles):
     return response.json()
 
 
+def test_stale_admin_edit_cannot_restore_a_booked_seat(client, roles, event):
+    created = create(client, roles, event)
+    url = f"{EVENTS}/{created['id']}"
+    snapshot, = listing(client, roles)
+    edited = {field: snapshot[field] for field in event}
+    edited["venue"] = "New venue"
+
+    # A separate request commits after the editor reads inventory but before it saves.
+    booked = client.post(f"{url}/book", headers=roles["user"], json={"tickets": 1})
+    assert booked.status_code == 201
+    remaining = snapshot["seats_available"] - 1
+    assert listing(client, roles)[0]["seats_available"] == remaining
+
+    saved = client.put(url, headers=roles["admin"], json=edited,
+                       params={"expected_seats_available": snapshot["seats_available"]})
+    after, = listing(client, roles)
+    assert (saved.status_code, after["seats_available"], after["venue"]) == (
+        409, remaining, snapshot["venue"],
+    )
+
+
 def test_migrated_event_constraints(auth_engine, event):
     from app.models import Event
 
