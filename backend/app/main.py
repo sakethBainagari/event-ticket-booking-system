@@ -1,6 +1,20 @@
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+
+from app.auth import router
 
 app = FastAPI()
+app.include_router(router)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request, error):
+    details = [
+        {key: item[key] for key in ("loc", "msg", "type")}
+        for item in error.errors()
+    ]
+    return JSONResponse(status_code=422, content={"detail": details})
 
 
 @app.get("/api/health")
