@@ -35,13 +35,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [session])
   return <Auth.Provider value={{ session, save }}>{children}</Auth.Provider>
 }
-export function AuthPage({ register = false }: { register?: boolean }) {
+export function AuthPage({ register = false, admin = false }: { register?: boolean; admin?: boolean }) {
   const auth = useAuth(),
     navigate = useNavigate(),
     location = useLocation()
   const [visible, setVisible] = useState(false)
   const action = useAction()
-  if (auth.session) return <Navigate to="/" replace />
+  if (auth.session && (!admin || auth.session.user.role === 'admin')) {
+    return <Navigate to={admin ? '/admin' : '/'} replace />
+  }
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const fields = new FormData(e.currentTarget)
@@ -57,10 +59,12 @@ export function AuthPage({ register = false }: { register?: boolean }) {
         await api('/auth/register', 'POST', { name, email, password })
         navigate('/login', { state: { registered: true }, replace: true })
       } else {
-        auth.save(
-          await api<Session>('/auth/login', 'POST', { email, password }),
-        )
-        navigate('/', { replace: true })
+        const session = await api<Session>('/auth/login', 'POST', { email, password })
+        if (admin && session.user.role !== 'admin') {
+          throw new Error('Use an administrator account to sign in here.')
+        }
+        auth.save(session)
+        navigate(admin ? '/admin' : '/', { replace: true })
       }
     })
   }
@@ -76,13 +80,13 @@ export function AuthPage({ register = false }: { register?: boolean }) {
         </div>
       </section>
       <section className="auth-form">
-        <h2>{register ? 'Create an account' : 'Welcome back'}</h2>
+        <h2>{admin ? 'Administrator login' : register ? 'Create an account' : 'Welcome back'}</h2>
         <p>
-          {register
+          {admin ? 'Sign in to manage Eventora events and seat inventory.' : register
             ? 'Find your next live experience.'
             : 'Log in to discover events and manage your tickets.'}
         </p>
-        {location.state?.registered && (
+        {!admin && location.state?.registered && (
           <p className="success" role="status">
             Account created. Log in to continue.
           </p>
@@ -141,12 +145,13 @@ export function AuthPage({ register = false }: { register?: boolean }) {
                 : 'Log in'}
           </button>
         </form>
-        <p>
+        {admin ? <p><Link to="/login">Back to user login</Link></p> : <p>
           {register ? 'Already have an account?' : 'New to Eventora?'}{' '}
           <Link to={register ? '/login' : '/register'}>
             {register ? 'Log in' : 'Create an account'}
           </Link>
-        </p>
+        </p>}
+        {!admin && !register && <p><small><Link to="/admin/login">Admin Login</Link></small></p>}
       </section>
     </main>
   )

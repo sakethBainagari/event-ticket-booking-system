@@ -37,7 +37,9 @@ Open the URL printed by Vite, usually [localhost:5173](http://localhost:5173). S
 
 ### 3. Create an administrator
 
-In another terminal, from `backend/`, run `.\.venv\Scripts\python.exe -m app.create_admin`. Enter a name, email and password at the prompts. Password entry is hidden. The CLI uses the same database as the API; supply the same custom `DATABASE_URL` if applicable. An existing email is rejected without promoting the account. Both roles use the same login page. Public registration always creates a regular user. New passwords must be 8–128 characters and contain a non-whitespace character.
+In another terminal, from `backend/`, run `.\.venv\Scripts\python.exe -m app.create_admin`. Enter a name, unused email and password at the prompts. Password entry is hidden. Supply the same custom `DATABASE_URL` as the API if applicable. New passwords must be 8–128 characters and contain a non-whitespace character.
+
+Sign in at [the administrator login page](http://localhost:5173/admin/login), or select **Admin Login** on the regular login page. Successful administrator sign-in opens the dashboard. Public registration creates regular users.
 
 ### Configuration
 
@@ -46,6 +48,8 @@ In another terminal, from `backend/`, run `.\.venv\Scripts\python.exe -m app.cre
 | `DATABASE_URL` | API, CLI and Alembic | Defaults to `sqlite:///./events.db`. Relative SQLite paths resolve from the working directory. Set before starting the process. |
 | `JWT_SECRET` | API | Use a random signing key of at least 32 bytes, shared across API processes. The example generates one for this shell. For persistent sessions, supply the same key on restart through protected configuration. Rotation invalidates existing tokens. |
 | `API_PROXY_TARGET` | Vite development server | Defaults to `http://127.0.0.1:8000`. The frontend calls relative `/api` URLs. A production host must route that prefix to FastAPI. |
+
+In production, configure the static host to serve the built `index.html` for client-side routes such as `/admin/login` and `/admin`. Serve static assets normally and route `/api` to FastAPI before applying the frontend fallback.
 
 ## Architecture and project structure
 

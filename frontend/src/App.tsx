@@ -55,6 +55,7 @@ export function App() {
     <AuthProvider>
       <Routes>
         <Route path="/login" element={<AuthPage key="login" />} />
+        <Route path="/admin/login" element={<AuthPage admin key="admin-login" />} />
         <Route
           path="/register"
           element={<AuthPage register key="register" />}
