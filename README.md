@@ -1,98 +1,102 @@
-# Event Ticket Booking System
+# Eventora — Event Ticket Booking System
 
-## Project Overview
+Eventora is an event discovery and ticket booking application for the Incubyte Software Craftsperson Apprenticeship assessment. Customers can register, search upcoming events, reserve tickets and cancel eligible bookings. Administrators can create and edit events, add seats and delete events that have no booking history.
 
-The Event Ticket Booking System is a full-stack web application that allows users to discover upcoming events, search and filter events, book tickets, view their bookings and cancel tickets. Administrators can create, update and delete events and manage seat availability.
+![Eventora discovery page showing upcoming events and ticket availability](screenshots/event-discovery.png)
 
-## Objective
+**Application walkthrough:** [Login](screenshots/login.png) · [Book tickets](screenshots/booking-dialog.png) · [My Bookings](screenshots/my-bookings.png) · [Admin dashboard](screenshots/admin-dashboard.png) · [Mobile discovery](screenshots/mobile-discovery.png)
 
-This project is being developed as part of the Incubyte Software Craftsperson Apprenticeship assessment. The main objective is to demonstrate full-stack development, Test-Driven Development (TDD), clean coding practices, database management and responsible AI-assisted development.
+## Run locally
 
-## Technology Stack
+Use two PowerShell terminals starting in the repository root. The verified environment used Windows, Python 3.11, Node.js 24 and npm 11. Dependency installation requires registry access or a populated package cache.
 
-- **Frontend:** React, TypeScript, HTML5, CSS3, Tailwind CSS
-- **Backend:** Python, FastAPI
-- **Database:** SQLite
-- **ORM:** SQLAlchemy
-- **Authentication:** JWT
-- **Testing:** Pytest, Vitest, React Testing Library
-- **Version Control:** Git and GitHub
-
-## Development Approach
-
-The project will be developed incrementally using the Red-Green-Refactor TDD approach, with meaningful tests, frequent Git commits and transparent AI usage.
-
-## Project Status
-
-Currently under development.
-
-## Phase 1 authentication
-
-From the repository root, run these PowerShell commands for local development. The assignment generates a random JWT signing key for the current shell without printing it.
+### 1. Install and start the backend
 
 ```powershell
 cd backend
-$env:JWT_SECRET = & .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(32))"
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+if (-not $env:JWT_SECRET) {
+    $env:JWT_SECRET = & .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(32))"
+}
 .\.venv\Scripts\python.exe -m alembic upgrade head
-.\.venv\Scripts\python.exe -m app.create_admin
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
 
-Enter the administrator's name, email and password at the prompts. Password input is hidden. Passwords must contain 8–128 characters and at least one non-whitespace character. An existing email is rejected, including one belonging to a regular user. The CLI uses the same `DATABASE_URL` as the API and defaults to `events.db` in the working directory.
+Open [API health](http://127.0.0.1:8000/api/health) or [interactive API documentation](http://127.0.0.1:8000/docs). The default persistent database is `backend/events.db` when launched from this directory.
 
-Start the API in the same shell with `.\.venv\Scripts\python.exe -m uvicorn app.main:app`. For a persistent installation, supply the same randomly generated `JWT_SECRET` to all API processes through a secret manager or protected environment configuration. Changing it invalidates previously issued tokens.
+### 2. Install and start the frontend
 
-Public registration at `POST /api/auth/register` accepts JSON fields `name`, `email` and `password` and creates a regular user. Login at `POST /api/auth/login` accepts `email` and `password` and returns a bearer access token valid for 30 minutes. Protected routes use the `Authorization: Bearer <access_token>` header.
+```powershell
+cd frontend
+npm.cmd ci
+npm.cmd run dev
+```
 
-## Event management
+Open the URL printed by Vite, usually [localhost:5173](http://localhost:5173). Start with an empty database: create an administrator, add a future event with seats, then register a separate regular user to try search, booking and cancellation.
 
-Authenticated users can list upcoming events. Administrators can create, replace and delete events, and increase seat inventory with `POST /api/events/{id}/add-seats` using `{"seats": 50}`. Event times require a timezone offset and are returned in UTC. Ticket prices are integers in paise.
+### 3. Create an administrator
 
-An event with any booking history, including cancelled bookings, returns HTTP 409 on deletion. A restrictive foreign key preserves the history.
+In another terminal, from `backend/`, run `.\.venv\Scripts\python.exe -m app.create_admin`. Enter a name, email and password at the prompts. Password entry is hidden. The CLI uses the same database as the API; supply the same custom `DATABASE_URL` if applicable. An existing email is rejected without promoting the account. Both roles use the same login page. Public registration always creates a regular user. New passwords must be 8–128 characters and contain a non-whitespace character.
 
-Authenticated users can book tickets with `POST /api/events/{id}/book` and a body such as `{"tickets": 2}`, view their history with `GET /api/bookings/me`, and cancel their own confirmed booking before the event starts with `POST /api/bookings/{id}/cancel`. Booking prices are saved in paise. Inventory and booking changes commit together.
+### Configuration
 
-## Frontend development
+| Variable | Used by | Meaning |
+|---|---|---|
+| `DATABASE_URL` | API, CLI and Alembic | Defaults to `sqlite:///./events.db`. Relative SQLite paths resolve from the working directory. Set before starting the process. |
+| `JWT_SECRET` | API | Use a random signing key of at least 32 bytes, shared across API processes. The example generates one for this shell. For persistent sessions, supply the same key on restart through protected configuration. Rotation invalidates existing tokens. |
+| `API_PROXY_TARGET` | Vite development server | Defaults to `http://127.0.0.1:8000`. The frontend calls relative `/api` URLs. A production host must route that prefix to FastAPI. |
 
-From `frontend/`, run `npm ci` and `npm run dev` to open the Eventora development shell. The Vite server forwards relative `/api` requests to `http://127.0.0.1:8000`. Set `API_PROXY_TARGET` in the frontend's local environment to use another backend. Production hosting will need to route `/api` to FastAPI.
+## Architecture and project structure
 
-Run `npm test` for component tests, `npm run lint` for ESLint, and `npm run build` for TypeScript checking and the production bundle.
+| Path | Responsibility |
+|---|---|
+| `backend/app/` | FastAPI routes, Pydantic validation, JWT and role dependencies, SQLAlchemy models, session lifecycle and admin CLI |
+| `backend/alembic/` | Migrations for users, events and bookings, using the application's database configuration |
+| `backend/tests/` | Pytest API, model, access-control, concurrency and rollback tests using temporary SQLite databases |
+| `frontend/src/` | React, TypeScript and React Router screens; shared fetch client; Tailwind CSS and responsive styles; Lucide icons |
+| `frontend/src/tests/` | Vitest and React Testing Library workflow tests with API responses isolated at the network boundary |
+| `screenshots/`, `docs/` | Application captures, [verification report](docs/TEST_REPORT.md) and [submission checklist](docs/ASSESSMENT_CHECKLIST.md) |
 
-Start FastAPI from `backend/` using the migration and JWT setup above, then run Vite from `frontend/`. Register or log in at the URL printed by Vite. Admin login uses the same form with an account created through the backend CLI. Session storage retains the bearer token across refreshes in the same tab. The API checks privileges on every protected operation.
+The browser sends JSON to FastAPI. Login returns a bearer token and public user identity. The frontend keeps the session in tab-scoped storage. The server verifies the HS256 signature, 30-minute expiry and subject, loads the current user and enforces roles and booking ownership. Passwords are hashed with Argon2id.
 
-The administrator editor sends its latest seat count in the optional `expected_seats_available` query parameter on `PUT /api/events/{id}`. SQLite compares that count in the same UPDATE that writes the event. If inventory differs, the API returns HTTP 409 with the current count and leaves the event untouched. The editor keeps the draft, displays the updated count, and waits for the administrator to save again.
+## API reference
 
-This guard compares inventory only. It cannot detect independent metadata edits or inventory that changes and later returns to the expected count. Clients that omit the parameter retain full-replacement semantics and can overwrite stale values. Use the Add seats action for increments.
+All paths below start with `/api`. Authenticated requests send `Authorization: Bearer <access_token>`.
 
-Maintenance item: npm reported that the installed ESLint 9 release is out of support. Review compatibility with typescript-eslint before upgrading the lint toolchain.
+| Method and path | Access | Request or result |
+|---|---|---|
+| POST `/auth/register` | Public | `name`, `email`, `password`; returns public identity, HTTP 201 |
+| POST `/auth/login` | Public | `email`, `password`; returns `access_token`, `token_type`, `user` |
+| POST `/events` | Admin | Create an event using the fields below; HTTP 201 |
+| GET `/events` | Signed in | Upcoming events ordered by UTC event time, then ID |
+| GET `/events/search` | Signed in | Combine `name`, `venue`, `category`, `start_date`, `end_date`, `min_price`, `max_price` |
+| PUT `/events/{id}` | Admin | Replace event fields; optional `expected_seats_available` query parameter guards inventory |
+| DELETE `/events/{id}` | Admin | HTTP 204 on success; HTTP 409 for any booking history, including cancellations |
+| POST `/events/{id}/add-seats` | Admin | Add a positive integer increment, e.g. `{"seats": 50}` |
+| POST `/events/{id}/book` | Signed in | Reserve tickets, e.g. `{"tickets": 2}`; HTTP 201 |
+| GET `/bookings/me` | Signed in | Own confirmed and cancelled bookings, newest first, with historical prices |
+| POST `/bookings/{id}/cancel` | Booking owner | Cancel once before the event starts and restore its seats |
 
-## Stage D verification
+Event creation and replacement accept `event_code`, `name`, `venue`, `category`, `event_datetime` (with UTC offset), `ticket_price` (integer paise) and `seats_available` (non-negative integer). Event codes are unique. Search uses case-insensitive partial name and venue matching, exact category matching ignoring case, inclusive UTC calendar dates and inclusive integer paise bounds. Empty searches return all upcoming events.
 
-The backend suite passed all 113 tests with 98% application statement coverage and 100% coverage for the booking module. All 25 frontend tests passed. TypeScript, ESLint and the Vite production build passed. On a fresh SQLite database, Alembic upgraded to head, downgraded to base and upgraded again. Both schema checks reported no pending operations. Starlette emits one test-client deprecation warning.
+## Transactions and limitations
 
-In headless Chrome, two separate browser sessions used synthetic accounts against local Vite and FastAPI servers. A guest registered, logged in, filtered events and booked the last two tickets while an administrator's PUT was paused. The resumed PUT received 409. The administrator reviewed zero remaining seats and saved the preserved draft. The guest's booking retained its original price after the administrator changed the event price. Cancelling restored two seats; adding fifty brought availability to 52. The cancelled record, inventory and edited venue persisted after restarting FastAPI.
+- Booking and cancellation acquire SQLite's writer reservation with `BEGIN IMMEDIATE` before reading price, status or inventory. Seat changes and the booking record commit together. A failure rolls back both writes. SQLite serializes writers; concurrent writes can wait under contention.
+- The server computes the total using integer paise and stores the price at booking. Editing an event price does not change existing booking totals. Restrictive foreign keys preserve booking history.
+- The administrator editor sends the expected seat count. The API compares that count inside the SQL UPDATE. A conflict returns HTTP 409 with current availability and leaves the draft available for review. Clients omitting the parameter can overwrite stale values. The check cannot detect concurrent metadata edits or a seat count that changed and later returned to its original value.
+- SQLite's built-in case-insensitive matching covers ASCII. Full Unicode case folding is outside the current search implementation.
 
-The browser review also verified administrator creation of events, deletion of an eligible event, rejection of deletion with booking history, regular-user access restrictions, sold-out controls, and return to login after advancing the browser clock past token expiry. Pages and dialogs were checked at 320, 390, 768, 1024 and 1440 pixels without page-level horizontal overflow. Tab showed keyboard focus; Escape closed the cancellation dialog and returned focus to its trigger.
+## Tests
 
-Screenshots: [login](screenshots/login.png), [discovery](screenshots/event-discovery.png), [booking dialog](screenshots/booking-dialog.png), [My Bookings](screenshots/my-bookings.png), [administrator dashboard](screenshots/admin-dashboard.png), [mobile discovery](screenshots/mobile-discovery.png).
+From `backend/`, run `.\.venv\Scripts\python.exe -m pytest --cov=app --cov-report=term-missing`. From `frontend/`, run `npm.cmd test`, `npm.cmd run lint` and `npm.cmd run build`. The build includes the TypeScript check.
+
+The working-tree submission candidate passed **113 backend tests and 25 frontend tests (138 total)**. Backend statement coverage was **98%**, including **100%** for the booking module. See the [test report](docs/TEST_REPORT.md) for the clean-install results, browser evidence and maintenance warnings.
 
 ## My AI Usage
 
-**Stage D.** OpenAI Codex reproduced the stale inventory update, implemented the guarded PUT and conflict review, and added a frontend regression test. It refined filter visibility, ran the suites and migration checks, exercised the live workflows in Chrome and captured the screenshots.
+ChatGPT was used for assessment planning. The planning conversation is a separate submission artifact; its original export is pending.
 
-**Frontend implementation.** OpenAI Codex implemented the user and administrator screens, added public user information to the login response, and ran the frontend behaviour tests, backend regression tests, TypeScript, ESLint and build checks.
+OpenAI Codex wrote tests and implementation for the backend foundation, authentication, events, search, booking and cancellation. It generated migrations, implemented the administrator CLI, and tested rollback, concurrency and access control. For the React application, Codex set up the toolchain, wrote behaviour tests before implementing the workflows, and integrated the user and administrator screens with the API.
 
-**Frontend behaviour tests.** OpenAI Codex wrote Stage B workflow tests for authentication, discovery, bookings and event administration, and backend contract tests for the public identity returned at login.
-
-**Frontend foundation.** OpenAI Codex configured React, TypeScript, Vite, Tailwind CSS, React Router and the frontend test environment. Codex wrote the initial Eventora shell and its smoke test.
-
-I used OpenAI Codex for backend development, testing and documentation.
-
-- **Backend foundation.** Codex wrote the health endpoint, configured the SQLite engine and SQLAlchemy session dependency, and set up Alembic. It wrote and ran tests against temporary databases.
-- **Phase 1 — Authentication and authorization.** Codex wrote the user model and migration, registration and login endpoints, Argon2id password handling, JWT verification, administrator access checks and administrator CLI. It wrote and ran the authentication tests and documented the setup.
-- **Phase 2 — Event management.** Codex wrote the event model, migration and endpoints for creating, listing, updating and deleting events and adding seats. It wrote tests for permissions, validation and concurrent seat additions, and verified the migration.
-- **Phase 3 — Event search.** Codex wrote the search endpoint and its tests, including combined filters, UTC date boundaries, price ranges, stable ordering and literal wildcard characters.
-
-- **Phases 4 and 5 — Booking and cancellation.** Codex wrote the tests first and confirmed all 31 new cases failed before implementation. It then generated the booking model, migration and endpoints for booking tickets, viewing personal booking history and cancelling bookings.
-
-Codex ran the full backend suite after implementation. All 108 tests passed with 97% application statement coverage. The tests checked that failed writes rolled back and that concurrent requests could neither oversell tickets nor restore seats twice. Codex also verified the migration upgrade and downgrade on a temporary SQLite database.
-
+Codex also reproduced the stale-inventory issue, added the guarded update and tested a conflict using two browser sessions. It captured screenshots and prepared the verification documentation. See the [submission checklist](docs/ASSESSMENT_CHECKLIST.md) for the Git attribution audit and outstanding original conversation histories.
