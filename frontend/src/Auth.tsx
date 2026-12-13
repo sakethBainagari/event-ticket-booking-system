@@ -14,7 +14,7 @@ import { Brand, Notice, Poster, useAction } from './ui'
 const Auth = createContext<{
   session: Session | null
   save: (s: Session | null) => void
-}>({ session: null, save: () => {} })
+}>({ session: null, save: () => { } })
 export const useAuth = () => useContext(Auth)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState(readSession)
@@ -105,8 +105,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
                 name="password"
                 type={visible ? 'text' : 'password'}
                 required
-                minLength={register ? 15 : 1}
-                maxLength={register ? 128 : undefined}
+                pattern={register ? '[\\s\\S]{8,128}' : undefined}
                 autoComplete={register ? 'new-password' : 'current-password'}
               />
             </label>
@@ -121,7 +120,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
           </div>
           {register && (
             <>
-              <small>Use 15 to 128 characters.</small>
+              <small>Use 8 to 128 characters.</small>
               <label>
                 Confirm password
                 <input

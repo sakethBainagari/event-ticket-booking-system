@@ -67,8 +67,8 @@ class Registration(Credentials):
     @classmethod
     def validate_password(cls, value: SecretStr) -> SecretStr:
         password = value.get_secret_value()
-        if not password.strip() or not 15 <= len(password) <= 128:
-            raise ValueError("Use a password of 15 to 128 characters")
+        if not password.strip() or not 8 <= len(password) <= 128:
+            raise ValueError("Use a password of 8 to 128 characters")
         return value
 
 

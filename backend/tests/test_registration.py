@@ -6,6 +6,12 @@ from app.models import User
 from app.passwords import verify_password
 
 
+@pytest.mark.parametrize("length,status", [(7, 422), (8, 201)])
+def test_minimum_password_length(client, account, length, status):
+    response = client.post("/api/auth/register", json=account | {"password": "x" * length})
+    assert response.status_code == status
+
+
 def test_registration(client, account, auth_engine):
     response = client.post("/api/auth/register", json=account)
     assert response.status_code == 201

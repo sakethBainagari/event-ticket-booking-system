@@ -7,6 +7,11 @@ test('registration rejects mismatched passwords and submits matching credentials
   mount('/register')
   fill(/full name/i, account.name)
   fill(/^email/i, account.email)
+  const input = screen.getByLabelText(/^password$/i) as HTMLInputElement
+  for (const length of [7, 8, 128, 129]) {
+    fill(/^password$/i, '🎟'.repeat(length))
+    expect(input.checkValidity()).toBe(length >= 8 && length <= 128)
+  }
   fill(/^password$/i, password)
   fill(/confirm password/i, 'different')
   click(/register|create account/i)
