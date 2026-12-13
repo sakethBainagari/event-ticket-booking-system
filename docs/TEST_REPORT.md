@@ -4,6 +4,10 @@
 
 The test input was a fresh temporary copy of the 65 tracked files at `78dbc12`, using their working-tree contents. This included the three pending password-length edits. No existing virtual environment, node_modules, build output, signing key or application database was copied. The final README and submission documents are documentation-only additions. These results apply to that candidate; the password changes were subsequently committed. The checkpoint hash above refers to the retrospectively attributed history. The correction preserved its tree and did not rerun these tests.
 
+## Administrator interface follow-up
+
+The dedicated administrator login RED run failed all four new tests because the route and link were missing. After implementation, 113 backend tests passed with the existing Starlette TestClient warning. After the navigation update, 30 frontend tests passed across six files, including the administrator redirect and customer-navigation regression. ESLint, TypeScript and the production build passed. The built administrator routes also returned HTTP 200 in the earlier local Vite preview check. Browser and clean-install evidence below predates these updates.
+
 ## Final automated rerun
 
 On 13 December 2026, local main at a2cc82b passed 113 backend tests (one Starlette TestClient warning) and 25 frontend tests. Backend statement coverage was 98% (395 of 405), with 100% for bookings. Published main at d5d3935 differed only in README.md.

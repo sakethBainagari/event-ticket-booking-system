@@ -22,7 +22,7 @@ Audited on 13 December 2026 against the requirements supplied in the project con
 | Cancellation — POST /api/bookings/{id}/cancel | Satisfied | Owner only, once before the event starts, cancelled timestamp, retained record and exact seat restoration. |
 | Inventory and failures | Satisfied for tested cases | Concurrent booking/cancellation, addition/booking and deletion/booking races, overflow checks, and forced rollback tests in `test_bookings.py`. Scope of metadata edits is documented in the README. |
 | User SPA | Satisfied | React/TypeScript/Vite; registration, login, protected discovery, filters, booking, history, cancellation, logout, and expiry. Component tests plus Stage D Chrome verification. |
-| Administrator SPA | Satisfied | Role-gated navigation, creation, edit, inventory conflict review, seat additions, deletion and conflict messages; component and browser checks. |
+| Administrator SPA | Satisfied | Dedicated login and event-management navigation for administrators. Event creation, editing, seat additions and eligible deletion have component coverage and earlier browser evidence. |
 | Responsive and accessible interactions | Satisfied for tested cases | Five widths, dialog keyboard focus, labelled form controls, loading/error/empty states. This is a functional check rather than a formal accessibility certification. |
 
 ## Engineering and submission artifacts
@@ -30,13 +30,13 @@ Audited on 13 December 2026 against the requirements supplied in the project con
 | Requirement | Status | Evidence or outstanding action |
 |---|---|---|
 | Genuine TDD checkpoints | Satisfied for inspected milestones | Test commits precede corresponding implementation commits below. Actual RED and GREEN executions for major phases were observed in the development session. Git alone cannot prove each historical execution. |
-| Meaningful Git history | Satisfied | Local `main` had 38 commits at `a2cc82b`. Published `main` had 39 at `d5d3935`, one README-only commit ahead. The checkout was clean before this audit. All 36 mapped checkpoint trees were verified during the correction. |
-| AI disclosure in README | Satisfied | The local README links to the [AI usage summary](AI_USAGE.md). The published README lost its My AI Usage section at `d5d3935`. |
+| Meaningful Git history | Satisfied | Attribution and historical checkout details are recorded in the hash mapping. All 36 mapped checkpoint trees were verified during the correction. |
+| AI disclosure in README | Satisfied | The local README links to the [AI usage summary](AI_USAGE.md). The README includes the My AI Usage section. |
 | Mandatory AI co-authorship | Satisfied for confirmed commits | Codex trailers were added retrospectively to 26 documented AI-assisted commits. Seven already had trailers. The correction documentation and AI usage summary also have trailers, for 35 attributed commits. AI involvement in the later README-only edit is unconfirmed. The three setup commits have unconfirmed AI involvement. See the [hash mapping](ATTRIBUTION_MAP.csv). |
 | Complete AI histories or accepted share links | Missing | The complete Codex and ChatGPT histories are intentionally excluded from the public repository. [AI_USAGE.md](AI_USAGE.md) summarizes contributions. It does not satisfy the full-history requirement unless the evaluator accepts it as an alternative. Confirm an accepted delivery and redaction method. |
 | Evaluator README | Satisfied | Overview, features, structure, stack, setup, runtime configuration, API reference, transaction design, limitations, screenshots, results and AI disclosure. |
 | Genuine application screenshots | Satisfied | Six PNGs in `screenshots/`, linked with relative paths. Captured with synthetic accounts during Stage D. |
-| Actual test report and clean setup | Satisfied | [Test report](TEST_REPORT.md), 113 backend and 25 frontend tests passed in the final rerun, with 98% backend statement coverage and 100% booking module coverage. The report also preserves earlier clean-install and browser evidence. |
+| Actual test report and clean setup | Satisfied | [Test report](TEST_REPORT.md), 113 backend and 30 frontend tests passed across the latest suite runs. Prior coverage was 98% overall and 100% for bookings. The report also preserves earlier clean-install and browser evidence. |
 | Original assignment and delivery instructions | Unable to verify | Compare the original document before certifying completeness. Confirm the official delivery instructions and whether the evaluator accepts a private history submission. |
 
 ### Selected RED → GREEN commits

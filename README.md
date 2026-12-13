@@ -39,7 +39,7 @@ Open the URL printed by Vite, usually [localhost:5173](http://localhost:5173). S
 
 In another terminal, from `backend/`, run `.\.venv\Scripts\python.exe -m app.create_admin`. Enter a name, unused email and password at the prompts. Password entry is hidden. Supply the same custom `DATABASE_URL` as the API if applicable. New passwords must be 8–128 characters and contain a non-whitespace character.
 
-Sign in at [the administrator login page](http://localhost:5173/admin/login), or select **Admin Login** on the regular login page. Successful administrator sign-in opens the dashboard. Public registration creates regular users.
+Sign in at [the administrator login page](http://localhost:5173/admin/login), or select **Admin Login** on the regular login page. Administrator sign-in opens the event management dashboard, where admins can create, edit and delete eligible events and add seats. Discover Events and My Bookings are available in the regular-user interface. Public registration creates regular users.
 
 ### Configuration
 
@@ -95,9 +95,10 @@ Event creation and replacement accept `event_code`, `name`, `venue`, `category`,
 
 From `backend/`, run `.\.venv\Scripts\python.exe -m pytest --cov=app --cov-report=term-missing`. From `frontend/`, run `npm.cmd test`, `npm.cmd run lint` and `npm.cmd run build`. The build includes the TypeScript check.
 
-<<<<<<< HEAD
-The working-tree submission candidate passed **113 backend tests and 25 frontend tests (138 total)**. Backend statement coverage was **98%**, including **100%** for the booking module. See the [test report](docs/TEST_REPORT.md) for the clean-install results, browser evidence and maintenance warnings.
-=======
-The final automated audit passed **113 backend tests and 25 frontend tests (138 total)**. Backend statement coverage was **98%**, including **100%** for the booking module. See the [test report](docs/TEST_REPORT.md) for the clean-install results, browser evidence and maintenance warnings.
+The latest checks passed **113 backend tests and 30 frontend tests**. Backend statement coverage was **98%**, including **100%** for bookings, in the recorded coverage run. See the [test report](docs/TEST_REPORT.md) for verification details.
 
->>>>>>> d92f15b (before deploy)
+See the [login guide](docs/LOGIN_GUIDE.md) for account setup and optional local demo autofill.
+
+## My AI Usage
+
+ChatGPT assisted with assessment planning and drafting the AI usage summary. Codex assisted with implementation, tests, debugging, documentation and verification. See the [AI usage summary](docs/AI_USAGE.md) for details. The summary does not replace the complete conversation histories.

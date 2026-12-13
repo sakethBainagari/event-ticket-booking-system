@@ -40,9 +40,15 @@ export function AuthPage({ register = false, admin = false }: { register?: boole
     navigate = useNavigate(),
     location = useLocation()
   const [visible, setVisible] = useState(false)
+  const [emailInput, setEmailInput] = useState('')
+  const [passwordInput, setPasswordInput] = useState('')
+  const demoEmail = import.meta.env.DEV && (admin
+    ? import.meta.env.VITE_DEMO_ADMIN_EMAIL : import.meta.env.VITE_DEMO_USER_EMAIL)
+  const demoPassword = import.meta.env.DEV && (admin
+    ? import.meta.env.VITE_DEMO_ADMIN_PASSWORD : import.meta.env.VITE_DEMO_USER_PASSWORD)
   const action = useAction()
   if (auth.session && (!admin || auth.session.user.role === 'admin')) {
-    return <Navigate to={admin ? '/admin' : '/'} replace />
+    return <Navigate to={auth.session.user.role === 'admin' ? '/admin' : '/'} replace />
   }
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -64,7 +70,7 @@ export function AuthPage({ register = false, admin = false }: { register?: boole
           throw new Error('Use an administrator account to sign in here.')
         }
         auth.save(session)
-        navigate(admin ? '/admin' : '/', { replace: true })
+        navigate(session.user.role === 'admin' ? '/admin' : '/', { replace: true })
       }
     })
   }
@@ -100,13 +106,16 @@ export function AuthPage({ register = false, admin = false }: { register?: boole
           )}
           <label>
             Email
-            <input name="email" type="email" autoComplete="email" required />
+            <input name="email" type="email" autoComplete="email" required
+              value={emailInput} onChange={event => setEmailInput(event.target.value)} />
           </label>
           <div className="password">
             <label>
               Password
               <input
                 name="password"
+                value={passwordInput}
+                onChange={event => setPasswordInput(event.target.value)}
                 type={visible ? 'text' : 'password'}
                 required
                 pattern={register ? '[\\s\\S]{8,128}' : undefined}
@@ -137,6 +146,14 @@ export function AuthPage({ register = false, admin = false }: { register?: boole
             </>
           )}
           <Notice error={action.error} />
+          {!register && demoEmail && demoPassword && (
+            <button type="button" disabled={action.busy} onClick={() => {
+              setEmailInput(demoEmail)
+              setPasswordInput(demoPassword)
+            }}>
+              Use demo {admin ? 'administrator' : 'user'} account
+            </button>
+          )}
           <button disabled={action.busy}>
             {action.busy
               ? 'Please wait…'

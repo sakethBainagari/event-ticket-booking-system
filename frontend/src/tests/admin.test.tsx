@@ -1,13 +1,23 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { expect, test } from 'vitest'
-import { click, event, fill, json, login, mockApi, visit } from './workflows'
+import { click, event, fill, json, login, mockApi, mount } from './workflows'
 
 async function dashboard() {
-  await login()
-  await visit(/admin dashboard/i)
+  await login(/admin dashboard/i)
   expect(await screen.findByRole('heading', { name: /event management|admin dashboard/i })).toBeVisible()
   await screen.findByRole('table')
 }
+
+test('administrators go straight to event management and have no customer navigation', async () => {
+  const api = mockApi('admin')
+  const view = await login(/admin dashboard/i)
+  expect(await screen.findByRole('button', { name: /create event/i })).toBeVisible()
+  expect(screen.queryByRole('link', { name: /discover events|my bookings/i })).not.toBeInTheDocument()
+  view.unmount()
+  mount('/bookings')
+  expect(await screen.findByRole('button', { name: /create event/i })).toBeVisible()
+  expect(api.calls.some(call => call.path === '/api/bookings/me')).toBe(false)
+})
 
 function completeForm() {
   fill(/event code/i, 'ART')

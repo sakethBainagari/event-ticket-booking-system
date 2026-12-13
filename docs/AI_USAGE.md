@@ -43,8 +43,8 @@ AI assistance was documented through the README and Git co-author trailers. Miss
 ## Final Verification Results
 
 - Backend tests: 113 passed.
-- Frontend tests: 25 passed.
-- Total automated tests: 138 passed.
+- Frontend tests: 30 passed.
+- Total passing tests across the latest backend and frontend runs: 143.
 - Backend statement coverage: 98%.
 - Booking module coverage: 100%.
 - All 11 mandatory API operations implemented.
@@ -52,6 +52,8 @@ AI assistance was documented through the README and Git co-author trailers. Miss
 - Clean installation verified.
 - Real-browser workflows verified.
 - Responsive layouts checked at five screen widths.
+
+Codex also implemented and tested the dedicated administrator login and role-specific navigation, and added local-only demo credential autofill.
 
 ## Reflection
 

@@ -9,20 +9,22 @@ import { Admin } from './Admin'
 function Layout() {
   const { session, save } = useAuth()
   if (!session) return <Navigate to="/login" replace />
+  const isAdmin = session.user.role === 'admin'
   return (
     <>
       <header>
         <div className="bar">
-          <NavLink to="/" aria-label="Eventora home">
+          <NavLink to={isAdmin ? '/admin' : '/'} aria-label="Eventora home">
             <Brand />
           </NavLink>
           <nav>
-            <NavLink to="/" end>
-              Discover Events
-            </NavLink>
-            <NavLink to="/bookings">My Bookings</NavLink>
-            {session.user.role === 'admin' && (
+            {isAdmin ? (
               <NavLink to="/admin">Admin Dashboard</NavLink>
+            ) : (
+              <>
+                <NavLink to="/" end>Discover Events</NavLink>
+                <NavLink to="/bookings">My Bookings</NavLink>
+              </>
             )}
           </nav>
           <div className="row">
@@ -43,6 +45,10 @@ function Layout() {
     </>
   )
 }
+function CustomerRoutes() {
+  return useAuth().session?.user.role === 'admin' ? <Navigate to="/admin" replace /> : <Outlet />
+}
+
 function AdminRoute() {
   return useAuth().session?.user.role === 'admin' ? (
     <Admin />
@@ -61,8 +67,10 @@ export function App() {
           element={<AuthPage register key="register" />}
         />
         <Route element={<Layout />}>
-          <Route index element={<Discovery />} />
-          <Route path="/bookings" element={<History />} />
+          <Route element={<CustomerRoutes />}>
+            <Route index element={<Discovery />} />
+            <Route path="/bookings" element={<History />} />
+          </Route>
           <Route path="/admin" element={<AdminRoute />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

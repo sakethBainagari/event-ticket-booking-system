@@ -62,13 +62,13 @@ export function mockApi(role = 'user', expires = Math.floor(Date.now() / 1000) +
   return { calls, routes }
 }
 
-export async function login() {
+export async function login(destination = /my bookings/i) {
   const view = mount('/login')
   await screen.findByLabelText(/^email/i)
   fill(/^email/i, account.email)
   fill(/^password$/i, password)
   click(/^(log in|login|sign in)$/i)
-  await screen.findByRole('link', { name: /my bookings/i })
+  await screen.findByRole('link', { name: destination })
   return view
 }
 
