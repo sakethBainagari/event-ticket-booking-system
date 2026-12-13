@@ -2,7 +2,7 @@
 
 **Submission-candidate run · 13 December 2026 · Windows**
 
-The test input was a fresh temporary copy of the 65 tracked files at `9b5eaeb`, using their working-tree contents. This included the three pending password-length edits. No existing virtual environment, node_modules, build output, signing key or application database was copied. The final README and submission documents are documentation-only additions. These results apply to that candidate; a clone of the current commit alone does not include the password change.
+The test input was a fresh temporary copy of the 65 tracked files at `78dbc12`, using their working-tree contents. This included the three pending password-length edits. No existing virtual environment, node_modules, build output, signing key or application database was copied. The final README and submission documents are documentation-only additions. These results apply to that candidate; the password changes were subsequently committed. The checkpoint hash above refers to the retrospectively attributed history. The correction preserved its tree and did not rerun these tests.
 
 ## Executed for this report
 

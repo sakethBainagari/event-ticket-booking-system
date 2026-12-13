@@ -30,9 +30,9 @@ Audited on 13 December 2026 against the requirements supplied in the project con
 | Requirement | Status | Evidence or outstanding action |
 |---|---|---|
 | Genuine TDD checkpoints | Evidenced for inspected milestones | Test commits precede corresponding implementation commits below. Actual RED and GREEN executions for major phases were observed in the development session. Git alone cannot prove each historical execution. |
-| Meaningful Git history | Present | 34 commits through `9b5eaeb`. Git history was inspected without amendment. |
+| Meaningful Git history | Present | 34 commits through `78dbc12`. Checkpoint snapshots were verified after the retrospective attribution correction. |
 | AI disclosure in README | Present | My AI Usage identifies planning, tests, implementation, debugging, documentation and verification. The ChatGPT planning conversation remains a separate artifact to supply. |
-| Mandatory AI co-authorship | **Partial** | 5 of 34 commits have the Codex trailer. Of the 29 without it, the initial 3 setup commits have no established AI contribution; the following 26 cover documented AI-assisted work from the health tests through the README disclosure. AI wording in a subject does not supply a trailer. |
+| Mandatory AI co-authorship | Corrected retrospectively | Codex trailers were added retrospectively to 26 documented AI-assisted commits. Seven already had trailers. The three setup commits have unconfirmed AI involvement. See the [hash mapping](ATTRIBUTION_MAP.csv). |
 | Complete AI histories or accepted share links | **Missing from repository** | The local `prompts/` directory is empty. No committed session export or supported share link was found. Preserve the Codex session and the separate ChatGPT planning conversation before submission. |
 | Evaluator README | Present | Overview, features, structure, stack, setup, runtime configuration, API reference, transaction design, limitations, screenshots, results and AI disclosure. |
 | Genuine application screenshots | Present | Six PNGs in `screenshots/`, linked with relative paths. Captured with synthetic accounts during Stage D. |
@@ -43,45 +43,45 @@ Audited on 13 December 2026 against the requirements supplied in the project con
 
 | Behaviour | RED | GREEN |
 |---|---|---|
-| Health endpoint | `1dd2c3c` | `82c129f` |
-| User model and migration | `9cd3a1c` | `3ba9bb6` |
-| Registration | `bb497d7` | `bdc25c8` |
-| Login | `9ff09a7` | `0a2ac1d` |
-| Event management | `c3ecea8` | `0c2fec8` |
-| Search | `04b83b2` | `fb5edba` |
-| Booking and cancellation | `b91f1d4` | `dc74097` |
-| User and administrator frontend | `7d958e3` | `ac4d4ac` |
-| Stale inventory regression | `f3f21a0` | `9b5eaeb` |
+| Health endpoint | `0000e6f` | `bf16531` |
+| User model and migration | `683732f` | `243d0e9` |
+| Registration | `68043e3` | `c75a41d` |
+| Login | `7d852fa` | `ccf0182` |
+| Event management | `81971dd` | `0c4e7c4` |
+| Search | `e1d08e2` | `6eed7e6` |
+| Booking and cancellation | `8b6fb47` | `d26b884` |
+| User and administrator frontend | `9aa955b` | `cf6b96a` |
+| Stale inventory regression | `55a93d4` | `78dbc12` |
 
-The five commits bearing the Codex co-author trailer are `d6d7267`, `7d958e3`, `ac4d4ac`, `f3f21a0` and `9b5eaeb`. The following commits cover documented AI-assisted work and lack the trailer, in development order.
+At the initial 34-commit audit, the five commits already bearing the Codex trailer were `dd6ab45`, `9aa955b`, `cf6b96a`, `55a93d4` and `78dbc12`. The following commits cover documented AI-assisted work and received the trailer retrospectively, in development order.
 
 ~~~text
-1dd2c3c87bc825da19e2fa7bdc7b9d467597e709 Add health check test
-82c129f04fab4c0d95520c1d60bc24d9b111f892 Implement health check endpoint
-6032e85a490191d51a4d6769931722b254cbc417 Added SQLite engine test
-560d09946ebdeb46fc2b5dd4aa6739c7c68e8cd8 Add configurable database engine
-f7191b901983ca70ac958e7034fcd1a9dc832235 Add database session lifecycle tests
-4f87ebcc17aa0342ec62bcceaa4b42f1530c3b45 Add database session dependency
-ff55395e696c632ea557197f12249284e931354a Configure SQLAlchemy base and Alembic
-9cd3a1ce9470bbe770426f7919dae9ed4cc68901 Add user model tests
-3ba9bb68233f431898582f07ddd9c0abe0def23d Create user model and migration
-d6d79d34010b4b44cb6cd4491703e0615cec3f17 Test password hashing
-db1a1d88d160ed152f2be94317088faba9470fc5 Add Argon2 password hashing
-bb497d7a9fcf0f350d8de4653b8962f5d7e1f04a Test user registration
-bdc25c8cd40f041cbd14b8a9a00ba3573542a8cb Implement user registration
-9ff09a79bf0b404e28ddd3962c42f17408f41d75 Test login and access tokens
-0a2ac1de518baa873b4e5459697620c134eef3f0 Implement user login
-4548f75f598b69f07a4ca6ffd9b3ee349d2fe86c Add current user authentication tests
-8fcdd47b04307cebb09f9667ffc22105641383cc Authenticate requests with bearer tokens
-58708e1d0f8e0d8d84352fd4e9a1a162f62470b9 Add administrator authorization tests
-8c5880f7112a214b3a27aefa047a2616f29761f2 Implement admin authorization and account creation using ai
-c3ecea820e6f86ec7dd0715d70d94962c2044f25 Add event management tests using ai for this backend
-0c2fec8e8fe2eaf2be98cfc652d7a25a55fb1939 Implement event management
-04b83b26689d52cd8ac5b35326f420146795d762 Add event search tests used ai for testing
-fb5edba9b4b7107a13d9f456d9dd4b7c5c92824c Implement event search and filtering using ai for code and testing backend
-b91f1d4ccb90ed0ff42afa0a128b6826df575cf0 Add booking and cancellation tests
-dc740971cd3d326fb4cd85b02f771c055cd6dfaa Implement booking and cancellation
-1613875d9bf534bf26522e12859ba090f6144f05 Update README with AI usage details
+0000e6fbe2b174cca1c0dc6682d7e1d1829d4116 Add health check test
+bf165314361739ce69220e2b9f89ae241392dea6 Implement health check endpoint
+1757ac402c83b5521f22e13a0f60f9bdb2487db9 Added SQLite engine test
+5dbc65f0f07521602c4d97105a1cd5924941dee2 Add configurable database engine
+24612f7afe7accb7328311fb40a49bb43831f35f Add database session lifecycle tests
+e431cb49b5243640b08f5d20e69c861df538c385 Add database session dependency
+4073acca67b7157f1ce9c5a50f6e532d1d26f70c Configure SQLAlchemy base and Alembic
+683732fe26054fc5e64783adce5fed89644f95dc Add user model tests
+243d0e94653fba8924d17e333ae6a183538fb696 Create user model and migration
+1eeca0200efc5198347b01372398ec75f415f7cc Test password hashing
+c77b1384c2a2d13e2fdc7114c4ce0eba3909fd59 Add Argon2 password hashing
+68043e3ee845395c448453af820eff8c6a5c69f8 Test user registration
+c75a41d47abe96b19e9b9b568df29a046e77d346 Implement user registration
+7d852fab09b6e24fc787287d1d830711a6c4f18e Test login and access tokens
+ccf0182c6bd714443ba7379a6840c692c5e1e7e7 Implement user login
+e6ba881f0f67f2435f1e31d486afb35b47ceeeb0 Add current user authentication tests
+20be3c4d1c0f76a91b71e58584097e4b6324bccf Authenticate requests with bearer tokens
+8182a6aa54b2df3f647dcc03defffb952404ecf1 Add administrator authorization tests
+c78051c75e44d70d72ad360a4186b136b33f5b8b Implement admin authorization and account creation using ai
+81971ddb4aa3dd820d8c2b709052eac3b23bc973 Add event management tests using ai for this backend
+0c4e7c4a091d83da239c6aad50171c4471ceb573 Implement event management
+e1d08e24c94a8f8a1ff56237ac7cc5641c1f5a26 Add event search tests used ai for testing
+6eed7e64d41cab0113099aafd84674ebeed1d177 Implement event search and filtering using ai for code and testing backend
+8b6fb475d6664087ad124f0df684426e1792c174 Add booking and cancellation tests
+d26b884defc66b161c2e093ccc862fb405195814 Implement booking and cancellation
+e276507c869ca9a868a5ec36e97ce2310f39141a Update README with AI usage details
 ~~~
 
 The three setup commits below also lack trailers. Their AI involvement is unconfirmed.
@@ -97,7 +97,7 @@ The three setup commits below also lack trailers. Their AI involvement is unconf
 - At audit start the tracked snapshot contained 65 files. History-path checks found no tracked private environment files, SQLite databases, virtual environments, node_modules, build output, private-key files or submission bundles. Local generated files are ignored. No obvious unrelated temporary or unused project artifact was identified; the empty Alembic versions placeholder is harmless.
 - Pattern checks of tracked/reachable content for common token and private-key signatures, plus a working-tree check for hardcoded user-specific paths and signing-key literals, produced no matches. Pattern scans do not prove the absence of arbitrary secrets.
 - **Password-length change:** three pre-existing working-tree edits lower the minimum for new passwords from 15 to 8 in the API and registration UI and add two boundary cases. The admin CLI shares registration validation. The 128-character upper bound and nonblank rule remain. The clean copy used these edits, and the two new cases passed. Review and include them for the submitted source to match the README and 113-test backend result.
-- Submission-preparation changes comprise the README, this checklist and the test report. No application features, dependencies, or history were changed during this audit.
+- Submission-preparation changes comprise the README, this checklist and the test report. The original submission audit preceded the retrospective attribution correction. The correction preserved all 36 historical trees and their parent order.
 
 ### Preserve the AI histories
 
