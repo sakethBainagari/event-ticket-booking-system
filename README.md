@@ -37,7 +37,7 @@ $env:JWT_SECRET = & .\.venv\Scripts\python.exe -c "import secrets; print(secrets
 .\.venv\Scripts\python.exe -m app.create_admin
 ```
 
-Enter the administrator's name, email and password at the prompts. Password input is hidden. Passwords must contain 15–128 characters and at least one non-whitespace character. An existing email is rejected, including one belonging to a regular user. The CLI uses the same `DATABASE_URL` as the API and defaults to `events.db` in the working directory.
+Enter the administrator's name, email and password at the prompts. Password input is hidden. Passwords must contain 8–128 characters and at least one non-whitespace character. An existing email is rejected, including one belonging to a regular user. The CLI uses the same `DATABASE_URL` as the API and defaults to `events.db` in the working directory.
 
 Start the API in the same shell with `.\.venv\Scripts\python.exe -m uvicorn app.main:app`. For a persistent installation, supply the same randomly generated `JWT_SECRET` to all API processes through a secret manager or protected environment configuration. Changing it invalidates previously issued tokens.
 
@@ -59,11 +59,25 @@ Run `npm test` for component tests, `npm run lint` for ESLint, and `npm run buil
 
 Start FastAPI from `backend/` using the migration and JWT setup above, then run Vite from `frontend/`. Register or log in at the URL printed by Vite. Admin login uses the same form with an account created through the backend CLI. Session storage retains the bearer token across refreshes in the same tab. The API checks privileges on every protected operation.
 
-The administrator editor reads current availability before sending a full event update. A concurrent booking between that read and the PUT can still be overwritten by the existing API. Use the dedicated Add seats action for increments.
+The administrator editor sends its latest seat count in the optional `expected_seats_available` query parameter on `PUT /api/events/{id}`. SQLite compares that count in the same UPDATE that writes the event. If inventory differs, the API returns HTTP 409 with the current count and leaves the event untouched. The editor keeps the draft, displays the updated count, and waits for the administrator to save again.
+
+This guard compares inventory only. It cannot detect independent metadata edits or inventory that changes and later returns to the expected count. Clients that omit the parameter retain full-replacement semantics and can overwrite stale values. Use the Add seats action for increments.
 
 Maintenance item: npm reported that the installed ESLint 9 release is out of support. Review compatibility with typescript-eslint before upgrading the lint toolchain.
 
+## Stage D verification
+
+The backend suite passed all 113 tests with 98% application statement coverage and 100% coverage for the booking module. All 25 frontend tests passed. TypeScript, ESLint and the Vite production build passed. On a fresh SQLite database, Alembic upgraded to head, downgraded to base and upgraded again. Both schema checks reported no pending operations. Starlette emits one test-client deprecation warning.
+
+In headless Chrome, two separate browser sessions used synthetic accounts against local Vite and FastAPI servers. A guest registered, logged in, filtered events and booked the last two tickets while an administrator's PUT was paused. The resumed PUT received 409. The administrator reviewed zero remaining seats and saved the preserved draft. The guest's booking retained its original price after the administrator changed the event price. Cancelling restored two seats; adding fifty brought availability to 52. The cancelled record, inventory and edited venue persisted after restarting FastAPI.
+
+The browser review also verified administrator creation of events, deletion of an eligible event, rejection of deletion with booking history, regular-user access restrictions, sold-out controls, and return to login after advancing the browser clock past token expiry. Pages and dialogs were checked at 320, 390, 768, 1024 and 1440 pixels without page-level horizontal overflow. Tab showed keyboard focus; Escape closed the cancellation dialog and returned focus to its trigger.
+
+Screenshots: [login](screenshots/login.png), [discovery](screenshots/event-discovery.png), [booking dialog](screenshots/booking-dialog.png), [My Bookings](screenshots/my-bookings.png), [administrator dashboard](screenshots/admin-dashboard.png), [mobile discovery](screenshots/mobile-discovery.png).
+
 ## My AI Usage
+
+**Stage D.** OpenAI Codex reproduced the stale inventory update, implemented the guarded PUT and conflict review, and added a frontend regression test. It refined filter visibility, ran the suites and migration checks, exercised the live workflows in Chrome and captured the screenshots.
 
 **Frontend implementation.** OpenAI Codex implemented the user and administrator screens, added public user information to the login response, and ran the frontend behaviour tests, backend regression tests, TypeScript, ESLint and build checks.
 

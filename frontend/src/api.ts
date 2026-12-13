@@ -31,6 +31,13 @@ export type Booking = {
 }
 
 export const key = 'eventora.session'
+export class InventoryConflict extends Error {
+  readonly seats: number
+  constructor(message: string, seats: number) {
+    super(message)
+    this.seats = seats
+  }
+}
 export function expiry(session: Session): number {
   const payload = session.access_token
     .split('.')[1]
@@ -88,6 +95,8 @@ export async function api<T>(
     )
       window.dispatchEvent(new Event('eventora:expired'))
     const { detail } = await response.json().catch(() => ({}))
+    if (response.status === 409 && detail?.code === 'inventory_changed')
+      throw new InventoryConflict(detail.message, detail.current_seats_available)
     throw new Error(
       Array.isArray(detail)
         ? detail

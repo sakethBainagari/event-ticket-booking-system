@@ -5,6 +5,8 @@ import { api, money, paise, useList, useNow, when, type EventData } from './api'
 import { Modal, Notice, Poster, useAction } from './ui'
 
 function SearchForm({ apply }: { apply: (value: string) => void }) {
+  const [hasDraft, setHasDraft] = useState(false)
+  const [hasApplied, setHasApplied] = useState(false)
   const [expanded, setExpanded] = useState(false),
     [error, setError] = useState('')
   function submit(e: FormEvent<HTMLFormElement>) {
@@ -17,6 +19,7 @@ function SearchForm({ apply }: { apply: (value: string) => void }) {
           query.set(key, key.endsWith('_price') ? String(paise(value)) : value)
       }
       setError('')
+      setHasApplied(query.size > 0)
       apply(query.toString())
     } catch (e) {
       setError((e as Error).message)
@@ -26,8 +29,11 @@ function SearchForm({ apply }: { apply: (value: string) => void }) {
     <form
       className="searchbox"
       onSubmit={submit}
+      onChange={e => setHasDraft(Array.from(new FormData(e.currentTarget).values()).some(v => String(v).trim()))}
       onReset={() => {
         apply('')
+        setHasDraft(false)
+        setHasApplied(false)
         setError('')
       }}
     >
@@ -70,9 +76,9 @@ function SearchForm({ apply }: { apply: (value: string) => void }) {
           ))}
         </div>
       </div>
-      <button className="text-btn" type="reset">
+      {(hasDraft || hasApplied) && <button className="text-btn" type="reset">
         Clear filters
-      </button>
+      </button>}
       <Notice error={error} />
     </form>
   )

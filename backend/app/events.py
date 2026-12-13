@@ -52,10 +52,18 @@ class SeatAddition(BaseModel):
     seats: int = Field(strict=True, gt=0, le=MAX_INTEGER)
 
 
-def save_event(session, statement):
+def save_event(session, statement, *, guarded_event_id=None):
     try:
         event = session.scalar(statement.returning(Event))
         if event is None:
+            if guarded_event_id is not None:
+                seats = session.scalar(select(Event.seats_available).where(Event.id == guarded_event_id))
+                if seats is not None:
+                    raise HTTPException(409, {
+                        "code": "inventory_changed",
+                        "message": "Availability changed. Review the current seat count before saving again.",
+                        "current_seats_available": seats,
+                    })
             raise HTTPException(404, "Event not found")
         result = EventResponse.model_validate(event)
         session.commit()
@@ -119,8 +127,13 @@ def search_events(
 
 
 @router.put("/{id}", dependencies=admin_only)
-def update_event(id: EventId, data: EventData, session: Database) -> EventResponse:
-    return save_event(session, update(Event).where(Event.id == id).values(**data.model_dump()))
+def update_event(id: EventId, data: EventData, session: Database,
+                 expected_seats_available: Annotated[int | None, Query(ge=0, le=MAX_INTEGER)] = None) -> EventResponse:
+    statement = update(Event).where(Event.id == id)
+    if expected_seats_available is not None:
+        statement = statement.where(Event.seats_available == expected_seats_available)
+    return save_event(session, statement.values(**data.model_dump()),
+                      guarded_event_id=id if expected_seats_available is not None else None)
 
 
 @router.delete("/{id}", status_code=204, dependencies=admin_only)

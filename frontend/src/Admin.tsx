@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Plus, Pencil, Trash2, Armchair } from 'lucide-react'
-import { api, money, paise, when, useList, type EventData } from './api'
+import { api, InventoryConflict, money, paise, when, useList, type EventData } from './api'
 import { Modal, Notice, useAction } from './ui'
 
 type Task =
@@ -28,6 +28,7 @@ function ManageDialog({
   done: (message: string) => void
 }) {
   const event = task.kind === 'create' ? undefined : task.event
+  const [reviewSeats, setReviewSeats] = useState<number | null>(null)
   const action = useAction()
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -45,7 +46,9 @@ function ManageDialog({
         done('Seats added.')
       } else {
         let seats = Number(value('seats_available'))
-        if (task.kind === 'edit') {
+        if (reviewSeats !== null) {
+          seats = reviewSeats
+        } else if (task.kind === 'edit') {
           const fresh = (await api<EventData[]>('/events')).find(
             (row) => row.id === task.event.id,
           )
@@ -68,11 +71,16 @@ function ManageDialog({
           ticket_price: paise(value('price')),
           seats_available: seats,
         }
-        await api(
-          event ? '/events/' + event.id : '/events',
-          event ? 'PUT' : 'POST',
-          payload,
-        )
+        try {
+          await api(
+            event ? '/events/' + event.id + '?expected_seats_available=' + seats : '/events',
+            event ? 'PUT' : 'POST',
+            payload,
+          )
+        } catch (error) {
+          if (error instanceof InventoryConflict) setReviewSeats(error.seats)
+          throw error
+        }
         done(event ? 'Event updated.' : 'Event created.')
       }
     })
@@ -137,7 +145,7 @@ function ManageDialog({
                 type="number"
                 min="0"
                 step="1"
-                defaultValue={event?.seats_available}
+                value={event ? reviewSeats ?? event.seats_available : undefined}
                 readOnly={!!event}
                 required
               />

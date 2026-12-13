@@ -48,6 +48,31 @@ test('duplicate event code is explained to the administrator', async () => {
   expect(await screen.findByText('Event code already exists')).toBeVisible()
 })
 
+test('inventory conflict preserves edits and waits for a reviewed retry', async () => {
+  const api = mockApi('admin')
+  const attempts: string[] = []
+  api.routes['PUT /api/events/12'] = call => {
+    attempts.push(call.query.get('expected_seats_available') ?? '')
+    if (attempts.length === 1) return json({ detail: {
+      code: 'inventory_changed', message: 'Availability changed. Review the current seat count.',
+      current_seats_available: 5,
+    } }, 409)
+    expect(call.body).toMatchObject({ venue: 'South Hall', seats_available: 5 })
+    return json({ ...event, venue: 'South Hall', seats_available: 5 })
+  }
+  await dashboard()
+  click(/edit/i)
+  fill(/venue/i, 'South Hall')
+  click(/save/i)
+  expect(await screen.findByRole('alert')).toHaveTextContent(/availability changed/i)
+  expect(attempts).toEqual(['8'])
+  expect(screen.getByLabelText(/available seats/i)).toHaveValue(5)
+  expect(screen.getByLabelText(/venue/i)).toHaveValue('South Hall')
+  click(/save/i)
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  expect(attempts).toEqual(['8', '5'])
+})
+
 test('metadata edit preserves fresh inventory and shows updated venue', async () => {
   const api = mockApi('admin')
   await dashboard()
