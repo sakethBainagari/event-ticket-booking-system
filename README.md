@@ -91,4 +91,9 @@ Event creation and replacement accept `event_code`, `name`, `venue`, `category`,
 
 From `backend/`, run `.\.venv\Scripts\python.exe -m pytest --cov=app --cov-report=term-missing`. From `frontend/`, run `npm.cmd test`, `npm.cmd run lint` and `npm.cmd run build`. The build includes the TypeScript check.
 
+<<<<<<< HEAD
 The working-tree submission candidate passed **113 backend tests and 25 frontend tests (138 total)**. Backend statement coverage was **98%**, including **100%** for the booking module. See the [test report](docs/TEST_REPORT.md) for the clean-install results, browser evidence and maintenance warnings.
+=======
+The final automated audit passed **113 backend tests and 25 frontend tests (138 total)**. Backend statement coverage was **98%**, including **100%** for the booking module. See the [test report](docs/TEST_REPORT.md) for the clean-install results, browser evidence and maintenance warnings.
+
+>>>>>>> d92f15b (before deploy)

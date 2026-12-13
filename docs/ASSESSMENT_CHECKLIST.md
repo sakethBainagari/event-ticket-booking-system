@@ -1,43 +1,43 @@
 # Assessment submission checklist
 
-Audited on 13 December 2026 against the requirements supplied in the project conversation and the final submission brief. The original Incubyte assignment document or official link was unavailable. Exact conformity to its wording, original submission format, and any additional requirements remains open. The executable results below refer to the working-tree candidate described in the [test report](TEST_REPORT.md).
+Audited on 13 December 2026 against the requirements supplied in the project conversation and the final submission brief. The original Incubyte assignment document or official link was unavailable. Exact conformity to its wording, original submission format, and any additional requirements remains open. Statuses apply to the supplied requirements. The [test report](TEST_REPORT.md) distinguishes the final rerun from earlier clean-install and browser checks.
 
 ## Application requirements
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| Python/FastAPI REST backend and validation | Verified | FastAPI routes, Pydantic request schemas, strict quantity validation and API tests in `backend/`. |
-| Persistent database and schema management | Verified | SQLAlchemy, SQLite file, per-connection foreign keys, three Alembic migrations, fresh install and full migration round trip. |
-| Registration — POST /api/auth/register | Verified | Normalized unique email, required fields, password validation, Argon2id hashing, public response, and rejection of client-assigned role; registration tests. |
-| Login — POST /api/auth/login | Verified | Signed JWT with expiration, same invalid-credential response, and public identity for regular users and admins; login and login-contract tests. |
-| Current user, roles and admin provisioning | Verified | 401 on missing/invalid/expired tokens, owner checks, 403 on forbidden admin actions, admin CLI with hidden input; current-user, admin access and CLI tests. |
-| Event creation — POST /api/events | Verified | Admin-only; required fields and unique code; rejects invalid event data without writes. |
-| Event listing — GET /api/events | Verified | Requires authentication, excludes past events, sorts by UTC event date then ID. |
-| Search — GET /api/events/search | Verified | All seven filters, combined conditions, literal wildcard characters, range validation and empty results; search tests. |
-| Event update — PUT /api/events/{id} | Verified | Full update, unique code, authorized caller, 404 for missing event, optional atomic seat-count precondition, preserved draft on 409. |
-| Event deletion — DELETE /api/events/{id} | Verified | 204 for eligible removal; 409 and restrictive FK preserve confirmed and cancelled booking history. |
-| Seat additions — POST /api/events/{id}/add-seats | Verified | Admin-only positive whole-number increment in a SQL update, no lost concurrent additions. |
-| Ticket booking — POST /api/events/{id}/book | Verified | Positive integer quantity, authenticated owner, server-calculated paise total and historical unit price, rejection of sold-out, insufficient, started and nonexistent events. Exact-capacity booking succeeds. |
-| Booking history — GET /api/bookings/me | Verified | Own records only, both statuses, event details, original monetary amounts, UTC timestamps and stable newest-first order. |
-| Cancellation — POST /api/bookings/{id}/cancel | Verified | Owner only, once before the event starts, cancelled timestamp, retained record and exact seat restoration. |
-| Inventory and failures | Verified for tested cases | Concurrent booking/cancellation, addition/booking and deletion/booking races, overflow checks, and forced rollback tests in `test_bookings.py`. Scope of metadata edits is documented in the README. |
-| User SPA | Verified | React/TypeScript/Vite; registration, login, protected discovery, filters, booking, history, cancellation, logout, and expiry. Component tests plus Stage D Chrome verification. |
-| Administrator SPA | Verified | Role-gated navigation, creation, edit, inventory conflict review, seat additions, deletion and conflict messages; component and browser checks. |
-| Responsive and accessible interactions | Verified for tested cases | Five widths, dialog keyboard focus, labelled form controls, loading/error/empty states. This is a functional check rather than a formal accessibility certification. |
+| Python/FastAPI REST backend and validation | Satisfied | FastAPI routes, Pydantic request schemas, strict quantity validation and API tests in `backend/`. |
+| Persistent database and schema management | Satisfied | SQLAlchemy, SQLite file, per-connection foreign keys, three Alembic migrations, fresh install and full migration round trip. |
+| Registration — POST /api/auth/register | Satisfied | Normalized unique email, required fields, password validation, Argon2id hashing, public response, and rejection of client-assigned role; registration tests. |
+| Login — POST /api/auth/login | Satisfied | Signed JWT with expiration, same invalid-credential response, and public identity for regular users and admins; login and login-contract tests. |
+| Current user, roles and admin provisioning | Satisfied | 401 on missing/invalid/expired tokens, owner checks, 403 on forbidden admin actions, admin CLI with hidden input; current-user, admin access and CLI tests. |
+| Event creation — POST /api/events | Satisfied | Admin-only; required fields and unique code; rejects invalid event data without writes. |
+| Event listing — GET /api/events | Satisfied | Requires authentication, excludes past events, sorts by UTC event date then ID. |
+| Search — GET /api/events/search | Satisfied | All seven filters, combined conditions, literal wildcard characters, range validation and empty results; search tests. |
+| Event update — PUT /api/events/{id} | Satisfied | Full update, unique code, authorized caller, 404 for missing event, optional atomic seat-count precondition, preserved draft on 409. |
+| Event deletion — DELETE /api/events/{id} | Satisfied | 204 for eligible removal; 409 and restrictive FK preserve confirmed and cancelled booking history. |
+| Seat additions — POST /api/events/{id}/add-seats | Satisfied | Admin-only positive whole-number increment in a SQL update, no lost concurrent additions. |
+| Ticket booking — POST /api/events/{id}/book | Satisfied | Positive integer quantity, authenticated owner, server-calculated paise total and historical unit price, rejection of sold-out, insufficient, started and nonexistent events. Exact-capacity booking succeeds. |
+| Booking history — GET /api/bookings/me | Satisfied | Own records only, both statuses, event details, original monetary amounts, UTC timestamps and stable newest-first order. |
+| Cancellation — POST /api/bookings/{id}/cancel | Satisfied | Owner only, once before the event starts, cancelled timestamp, retained record and exact seat restoration. |
+| Inventory and failures | Satisfied for tested cases | Concurrent booking/cancellation, addition/booking and deletion/booking races, overflow checks, and forced rollback tests in `test_bookings.py`. Scope of metadata edits is documented in the README. |
+| User SPA | Satisfied | React/TypeScript/Vite; registration, login, protected discovery, filters, booking, history, cancellation, logout, and expiry. Component tests plus Stage D Chrome verification. |
+| Administrator SPA | Satisfied | Role-gated navigation, creation, edit, inventory conflict review, seat additions, deletion and conflict messages; component and browser checks. |
+| Responsive and accessible interactions | Satisfied for tested cases | Five widths, dialog keyboard focus, labelled form controls, loading/error/empty states. This is a functional check rather than a formal accessibility certification. |
 
 ## Engineering and submission artifacts
 
 | Requirement | Status | Evidence or outstanding action |
 |---|---|---|
-| Genuine TDD checkpoints | Evidenced for inspected milestones | Test commits precede corresponding implementation commits below. Actual RED and GREEN executions for major phases were observed in the development session. Git alone cannot prove each historical execution. |
-| Meaningful Git history | Present | 34 commits through `78dbc12`. Checkpoint snapshots were verified after the retrospective attribution correction. |
-| AI disclosure in README | Present | My AI Usage identifies planning, tests, implementation, debugging, documentation and verification. The ChatGPT planning conversation remains a separate artifact to supply. |
-| Mandatory AI co-authorship | Corrected retrospectively | Codex trailers were added retrospectively to 26 documented AI-assisted commits. Seven already had trailers. The three setup commits have unconfirmed AI involvement. See the [hash mapping](ATTRIBUTION_MAP.csv). |
-| Complete AI histories or accepted share links | **Missing from repository** | The local `prompts/` directory is empty. No committed session export or supported share link was found. Preserve the Codex session and the separate ChatGPT planning conversation before submission. |
-| Evaluator README | Present | Overview, features, structure, stack, setup, runtime configuration, API reference, transaction design, limitations, screenshots, results and AI disclosure. |
-| Genuine application screenshots | Present | Six PNGs in `screenshots/`, linked with relative paths. Captured with synthetic accounts during Stage D. |
-| Actual test report and clean setup | Verified | [Test report](TEST_REPORT.md), including new isolated installation, 138 passing tests, coverage, migration check, startup and admin login. |
-| Original assignment and delivery instructions | **Unverified** | Compare the original document before certifying completeness. No deployment, external submission or Git push was performed. |
+| Genuine TDD checkpoints | Satisfied for inspected milestones | Test commits precede corresponding implementation commits below. Actual RED and GREEN executions for major phases were observed in the development session. Git alone cannot prove each historical execution. |
+| Meaningful Git history | Satisfied | Local `main` had 38 commits at `a2cc82b`. Published `main` had 39 at `d5d3935`, one README-only commit ahead. The checkout was clean before this audit. All 36 mapped checkpoint trees were verified during the correction. |
+| AI disclosure in README | Satisfied | The local README links to the [AI usage summary](AI_USAGE.md). The published README lost its My AI Usage section at `d5d3935`. |
+| Mandatory AI co-authorship | Satisfied for confirmed commits | Codex trailers were added retrospectively to 26 documented AI-assisted commits. Seven already had trailers. The correction documentation and AI usage summary also have trailers, for 35 attributed commits. AI involvement in the later README-only edit is unconfirmed. The three setup commits have unconfirmed AI involvement. See the [hash mapping](ATTRIBUTION_MAP.csv). |
+| Complete AI histories or accepted share links | Missing | The complete Codex and ChatGPT histories are intentionally excluded from the public repository. [AI_USAGE.md](AI_USAGE.md) summarizes contributions. It does not satisfy the full-history requirement unless the evaluator accepts it as an alternative. Confirm an accepted delivery and redaction method. |
+| Evaluator README | Satisfied | Overview, features, structure, stack, setup, runtime configuration, API reference, transaction design, limitations, screenshots, results and AI disclosure. |
+| Genuine application screenshots | Satisfied | Six PNGs in `screenshots/`, linked with relative paths. Captured with synthetic accounts during Stage D. |
+| Actual test report and clean setup | Satisfied | [Test report](TEST_REPORT.md), 113 backend and 25 frontend tests passed in the final rerun, with 98% backend statement coverage and 100% booking module coverage. The report also preserves earlier clean-install and browser evidence. |
+| Original assignment and delivery instructions | Unable to verify | Compare the original document before certifying completeness. Confirm the official delivery instructions and whether the evaluator accepts a private history submission. |
 
 ### Selected RED → GREEN commits
 
@@ -96,7 +96,7 @@ The three setup commits below also lack trailers. Their AI involvement is unconf
 
 - At audit start the tracked snapshot contained 65 files. History-path checks found no tracked private environment files, SQLite databases, virtual environments, node_modules, build output, private-key files or submission bundles. Local generated files are ignored. No obvious unrelated temporary or unused project artifact was identified; the empty Alembic versions placeholder is harmless.
 - Pattern checks of tracked/reachable content for common token and private-key signatures, plus a working-tree check for hardcoded user-specific paths and signing-key literals, produced no matches. Pattern scans do not prove the absence of arbitrary secrets.
-- **Password-length change:** three pre-existing working-tree edits lower the minimum for new passwords from 15 to 8 in the API and registration UI and add two boundary cases. The admin CLI shares registration validation. The 128-character upper bound and nonblank rule remain. The clean copy used these edits, and the two new cases passed. Review and include them for the submitted source to match the README and 113-test backend result.
+- **Password validation:** the committed API and UI enforce 8–128 characters for new passwords. The administrator CLI shares backend validation. Boundary checks passed in the final rerun.
 - Submission-preparation changes comprise the README, this checklist and the test report. The original submission audit preceded the retrospective attribution correction. The correction preserved all 36 historical trees and their parent order.
 
 ### Preserve the AI histories
