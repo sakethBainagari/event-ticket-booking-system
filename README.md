@@ -92,11 +92,3 @@ Event creation and replacement accept `event_code`, `name`, `venue`, `category`,
 From `backend/`, run `.\.venv\Scripts\python.exe -m pytest --cov=app --cov-report=term-missing`. From `frontend/`, run `npm.cmd test`, `npm.cmd run lint` and `npm.cmd run build`. The build includes the TypeScript check.
 
 The working-tree submission candidate passed **113 backend tests and 25 frontend tests (138 total)**. Backend statement coverage was **98%**, including **100%** for the booking module. See the [test report](docs/TEST_REPORT.md) for the clean-install results, browser evidence and maintenance warnings.
-
-## My AI Usage
-
-ChatGPT was used for assessment planning. The planning conversation is a separate submission artifact; its original export is pending.
-
-OpenAI Codex wrote tests and implementation for the backend foundation, authentication, events, search, booking and cancellation. It generated migrations, implemented the administrator CLI, and tested rollback, concurrency and access control. For the React application, Codex set up the toolchain, wrote behaviour tests before implementing the workflows, and integrated the user and administrator screens with the API.
-
-Codex also reproduced the stale-inventory issue, added the guarded update and tested a conflict using two browser sessions. It captured screenshots and prepared the verification documentation. See the [submission checklist](docs/ASSESSMENT_CHECKLIST.md) for the Git attribution audit and outstanding original conversation histories.
